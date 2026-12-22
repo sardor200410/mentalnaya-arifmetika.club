@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="uz" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mental Arifmetika — Aniq Trenajyor</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28">
+            <rect x="2" y="4" width="32" height="28" rx="6" fill="currentColor" opacity="0.16"/>
+            <rect x="4" y="15" width="28" height="3.2" rx="1.5" fill="currentColor"/>
+            <line x1="11" y1="6" x2="11" y2="30" stroke="currentColor" stroke-width="2" opacity="0.6"/>
+            <line x1="18" y1="6" x2="18" y2="30" stroke="currentColor" stroke-width="2" opacity="0.6"/>
+            <line x1="25" y1="6" x2="25" y2="30" stroke="currentColor" stroke-width="2" opacity="0.6"/>
+            <ellipse cx="11" cy="11" rx="3.4" ry="2.2" fill="#f59e0b"/>
+            <ellipse cx="18" cy="22" rx="3.4" ry="2.2" fill="#f59e0b"/>
+            <ellipse cx="25" cy="11" rx="3.4" ry="2.2" fill="#f59e0b"/>
+            <ellipse cx="25" cy="22" rx="3.4" ry="2.2" fill="#f59e0b"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title" data-i18n="appTitle">Mental Arifmetika</h1>
+          <p class="brand-subtitle" data-i18n="appSubtitle">Aniq va xatosiz trenajyor</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnSound" class="icon-btn active" type="button" title="Ovoz" aria-pressed="true">
+          <span class="btn-emoji">🔊</span>
+          <span class="btn-label" data-i18n="sound">Ovoz</span>
+        </button>
+        <button id="btnLang" class="chip-btn" type="button">RU</button>
+        <button id="btnTheme" class="icon-btn" type="button" title="Tema">
+          <span class="btn-emoji" id="themeEmoji">🌙</span>
+        </button>
+        <button id="btnFullscreen" class="icon-btn" type="button" title="To'liq ekran">
+          <span class="btn-emoji">⛶</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="addsub" role="tab" aria-selected="true">
+        <span class="tab-icon">±</span><span data-i18n="tabAddSub">Qo‘shish / Ayirish</span>
+      </button>
+      <button class="tab-btn" data-tab="muldiv" role="tab" aria-selected="false">
+        <span class="tab-icon">×÷</span><span data-i18n="tabMulDiv">Ko‘paytirish / Bo‘lish</span>
+      </button>
+      <button class="tab-btn" data-tab="flashcards" role="tab" aria-selected="false">
+        <span class="tab-icon">▤</span><span data-i18n="tabFlashcards">Abakus kartalar</span>
+      </button>
+      <button class="tab-btn" data-tab="abacus" role="tab" aria-selected="false">
+        <span class="tab-icon">🧮</span><span data-i18n="tabAbacus">Interaktiv Abakus</span>
+      </button>
+      <button class="tab-btn" data-tab="group" role="tab" aria-selected="false">
+        <span class="tab-icon">👥</span><span data-i18n="tabGroup">Guruhli o‘yin</span>
+      </button>
+      <button class="tab-btn" data-tab="stats" role="tab" aria-selected="false">
+        <span class="tab-icon">📊</span><span data-i18n="tabStats">Statistika</span>
+      </button>
+    </nav>
+
+    <main class="main-content">
+      <!-- ==================== TAB 1: ADD / SUB (FLASH / ANZAN) ==================== -->
+      <section id="tab-addsub" class="tab-panel active">
+        <div class="workspace-grid">
+          <!-- Stage Card -->
+          <div class="card stage-card">
+            <div class="stage-meta">
+              <div class="meta-pills">
+                <span class="pill" id="asBadgeMode">Oddiy</span>
+                <span class="pill pill-muted" id="asBadgeProgress">0 / 7</span>
+                <span class="pill pill-success hidden" id="asStreakPill">🔥 0</span>
+              </div>
+              <div class="stage-controls-mini">
+                <button class="ghost-btn sm" id="asToggleSpeech" type="button">
+                  <span id="asSpeechIcon">🔇</span> <span data-i18n="speech">Sonlarni o‘qish</span>
+                </button>
+                <button class="ghost-btn sm" id="asToggleSettings" type="button">
+                  ⚙️ <span data-i18n="settings">Sozlamalar</span>
+                </button>
+              </div>
+            </div>
+            <div id="asSpeechNotice" class="inline-notice hidden"></div>
+
+            <!-- Main Number Display -->
+            <div class="flash-stage" id="asStage">
+              <div class="flash-number size-lg" id="asDisplay" data-i18n="ready">Tayyor</div>
+              <div class="flash-progress-track">
+                <div class="flash-progress-bar" id="asProgressBar"></div>
+              </div>
+            </div>
+
+            <!-- Action & Answer Area -->
+            <div class="stage-footer">
+              <div id="asRunControls" class="btn-row">
+                <button id="asBtnStart" class="btn btn-primary btn-lg" type="button" data-i18n="start">Boshlash</button>
+                <button id="asBtnPause" class="btn btn-secondary btn-lg hidden" type="button" data-i18n="pause">Pauza</button>
+                <button id="asBtnStop" class="btn btn-danger btn-lg hidden" type="button" data-i18n="stop">To‘xtatish</button>
+              </div>
+
+              <form id="asAnswerForm" class="answer-box hidden" autocomplete="off">
+                <input id="asAnswerInput" class="answer-input" type="text" inputmode="decimal" placeholder="Javobni kiriting..." data-i18n-placeholder="enterAnswer" />
+                <button class="btn btn-primary btn-lg" type="submit" data-i18n="check">Tekshirish</button>
+                <button id="asBtnRepeat" class="btn btn-secondary btn-lg" type="button" data-i18n="repeat">Qaytarish</button>
+              </form>
+
+              <div id="asResultBox" class="result-box hidden"></div>
+
+              <div id="asReviewWrap" class="review-wrap hidden">
+                <div class="review-actions">
+                  <button id="asBtnToggleSteps" class="ghost-btn" type="button" data-i18n="showSteps">Yechimni qadam-baqadam ko‘rish</button>
+                </div>
+                <div id="asStepsPanel" class="steps-panel hidden"></div>
+              </div>
+
+              <p class="kbd-hint" data-i18n="hintKeys">Klaviaturada: Space — boshlash / pauza · Enter — tekshirish · R — qaytarish</p>
+            </div>
+          </div>
+
+          <!-- Settings Drawer / Sidebar -->
+          <aside class="card settings-card" id="asSettingsPanel">
+            <h2 class="card-title" data-i18n="settings">Sozlamalar</h2>
+
+            <div class="field">
+              <label data-i18n="topic">Mavzu (Formula)</label>
+              <select id="asMode">
+                <option value="direct" data-i18n="modeDirect">Oddiy (formulasiz)</option>
+                <option value="small" data-i18n="modeSmall">Kichik do‘stlar (5)</option>
+                <option value="big" data-i18n="modeBig">Katta do‘stlar (10)</option>
+                <option value="family" data-i18n="modeFamily">Aralash / Oila</option>
+                <option value="free" data-i18n="modeFree">Barcha formulalar</option>
+              </select>
+            </div>
+
+            <div class="field hidden" id="asFocusWrap">
+              <label data-i18n="focusFormula">Aniq formula</label>
+              <select id="asFocus"></select>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field">
+                <label data-i18n="digits">Xonalar soni</label>
+                <select id="asDigits">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                </select>
+              </div>
+              <div class="field">
+                <label data-i18n="decimals">O‘nli kasrlar</label>
+                <select id="asDecimals">
+                  <option value="0" data-i18n="decNone">Yo‘q (butun)</option>
+                  <option value="1" data-i18n="dec1">1 xona (0.1)</option>
+                  <option value="2" data-i18n="dec2">2 xona (0.01)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field">
+                <label><span data-i18n="rowsCount">Qatorlar soni</span>: <strong id="asCountVal">7</strong></label>
+                <input id="asCount" type="range" min="2" max="50" step="1" value="7" />
+              </div>
+              <div class="field">
+                <label><span data-i18n="speed">Tezlik (soniya)</span>: <strong id="asSpeedVal">1.0s</strong></label>
+                <input id="asSpeed" type="range" min="0.1" max="5.0" step="0.1" value="1.0" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label data-i18n="operation">Amal turi</label>
+              <select id="asOp">
+                <option value="both" data-i18n="opBoth">Qo‘shish va ayirish</option>
+                <option value="add" data-i18n="opAdd">Faqat qo‘shish</option>
+                <option value="sub" data-i18n="opSub">Faqat ayirish</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label data-i18n="fontSize">Raqam o‘lchami</label>
+              <div class="segmented" id="asFontSeg">
+                <button type="button" data-size="md">M</button>
+                <button type="button" data-size="lg" class="active">L</button>
+                <button type="button" data-size="xl">XL</button>
+              </div>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-item"><input type="checkbox" id="asBlankGap" checked /> <span data-i18n="blankGap">Qisqa miltillash (oraliq)</span></label>
+              <label class="toggle-item"><input type="checkbox" id="asColorSigns" checked /> <span data-i18n="colorSigns">+ va − ni ranglash</span></label>
+              <label class="toggle-item"><input type="checkbox" id="asCountdown" checked /> <span data-i18n="showCountdown">3-2-1 sanash</span></label>
+              <label class="toggle-item"><input type="checkbox" id="asAllowSame" checked /> <span data-i18n="allowSame">Bir xil son ketma-ket</span></label>
+              <label class="toggle-item"><input type="checkbox" id="asAllowNeg" /> <span data-i18n="allowNegatives">Manfiy natijalar</span></label>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: MULTIPLICATION / DIVISION ==================== -->
+      <section id="tab-muldiv" class="tab-panel">
+        <div class="workspace-grid">
+          <div class="card stage-card">
+            <div class="stage-meta">
+              <div class="meta-pills">
+                <span class="pill" id="mdBadgeMode">×</span>
+                <span class="pill pill-muted" id="mdBadgeProgress">0 / 10</span>
+                <span class="pill pill-info" id="mdTimerPill">0.0s</span>
+                <span class="pill pill-success hidden" id="mdStreakPill">🔥 0</span>
+              </div>
+            </div>
+
+            <div class="flash-stage md-stage">
+              <div class="md-expression" id="mdDisplay" data-i18n="ready">Tayyor</div>
+            </div>
+
+            <div class="stage-footer">
+              <div id="mdStartWrap" class="btn-row">
+                <button id="mdBtnStart" class="btn btn-primary btn-lg" type="button" data-i18n="start">Boshlash</button>
+              </div>
+
+              <form id="mdAnswerForm" class="answer-box hidden" autocomplete="off">
+                <input id="mdAnswerInput" class="answer-input" type="text" inputmode="decimal" placeholder="Javobni kiriting..." data-i18n-placeholder="enterAnswer" />
+                <input id="mdRemainderInput" class="answer-input rem-input hidden" type="text" inputmode="numeric" placeholder="Qoldiq" data-i18n-placeholder="remainderPlaceholder" />
+                <button class="btn btn-primary btn-lg" type="submit" data-i18n="check">Tekshirish</button>
+                <button id="mdBtnStop" class="btn btn-danger btn-lg" type="button" data-i18n="stop">To‘xtatish</button>
+              </form>
+
+              <div id="mdResultBox" class="result-box hidden"></div>
+              <div id="mdSeriesSummary" class="series-summary hidden"></div>
+            </div>
+          </div>
+
+          <aside class="card settings-card">
+            <h2 class="card-title" data-i18n="settings">Sozlamalar</h2>
+
+            <div class="field">
+              <label data-i18n="mdMode">Amal</label>
+              <select id="mdMode">
+                <option value="mul" data-i18n="mdMul">Ko‘paytirish (×)</option>
+                <option value="div" data-i18n="mdDiv">Bo‘lish (÷)</option>
+                <option value="mixed" data-i18n="mdMixed">Aralash (× va ÷)</option>
+              </select>
+            </div>
+
+            <div id="mdMulSettings">
+              <div class="field-row-2">
+                <div class="field">
+                  <label data-i18n="mulDigitsA">1-ko‘paytuvchi xonalari</label>
+                  <select id="mdDigitsA">
+                    <option value="1">1</option>
+                    <option value="2" selected>2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label data-i18n="mulDigitsB">2-ko‘paytuvchi xonalari</label>
+                  <select id="mdDigitsB">
+                    <option value="1" selected>1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="4">4</option>
+                  </select>
+                </div>
+              </div>
+              <div class="toggle-list">
+                <label class="toggle-item"><input type="checkbox" id="mdAvoidTrivial" checked /> <span data-i18n="mulAvoidTrivial">1 ga ko‘paytirishni o‘chirish</span></label>
+              </div>
+            </div>
+
+            <div id="mdDivSettings" class="hidden">
+              <div class="field-row-2">
+                <div class="field">
+                  <label data-i18n="divDividendDigits">Bo‘linuvchi xonalari</label>
+                  <select id="mdDivDigits">
+                    <option value="2">2</option>
+                    <option value="3" selected>3</option>
+                    <option value="4">4</option>
+                    <option value="5">5</option>
+                    <option value="6">6</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label data-i18n="divDivisorDigits">Bo‘luvchi xonalari</label>
+                  <select id="mdSorDigits">
+                    <option value="1" selected>1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                  </select>
+                </div>
+              </div>
+              <div class="toggle-list">
+                <label class="toggle-item"><input type="checkbox" id="mdAllowRemainder" /> <span data-i18n="divRemainder">Qoldiqli bo‘lish</span></label>
+              </div>
+            </div>
+
+            <div class="field" style="margin-top:12px">
+              <label data-i18n="seriesCount">Misollar soni</label>
+              <select id="mdSeriesCount">
+                <option value="0" data-i18n="seriesSingle">Cheksiz (1 tadan)</option>
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+                <option value="20">20</option>
+                <option value="30">30</option>
+              </select>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: ABACUS FLASHCARDS ==================== -->
+      <section id="tab-flashcards" class="tab-panel">
+        <div class="workspace-grid">
+          <div class="card stage-card">
+            <div class="stage-meta">
+              <div class="meta-pills">
+                <span class="pill" id="fcBadgeDigits">3 ustun</span>
+                <span class="pill pill-muted" id="fcBadgeScore">0 / 0</span>
+                <span class="pill pill-success hidden" id="fcStreakPill">🔥 0</span>
+              </div>
+            </div>
+
+            <div class="flash-stage soroban-stage">
+              <div id="fcHint" class="stage-hint" data-i18n="ready">Tayyor</div>
+              <div id="fcBoard" class="soroban-container"></div>
+              <div id="fcCover" class="soroban-cover hidden">?</div>
+            </div>
+
+            <div class="stage-footer">
+              <div id="fcStartWrap" class="btn-row">
+                <button id="fcBtnStart" class="btn btn-primary btn-lg" type="button" data-i18n="start">Boshlash</button>
+              </div>
+
+              <form id="fcAnswerForm" class="answer-box hidden" autocomplete="off">
+                <input id="fcAnswerInput" class="answer-input" type="text" inputmode="numeric" placeholder="Abakusdagi sonni yozing" data-i18n-placeholder="fcPlaceholderHint" />
+                <button class="btn btn-primary btn-lg" type="submit" data-i18n="check">Tekshirish</button>
+                <button id="fcBtnPeek" class="btn btn-secondary btn-lg" type="button" data-i18n="fcFlashAgain">Yana ko‘rsatish</button>
+                <button id="fcBtnNext" class="btn btn-secondary btn-lg" type="button" data-i18n="next">Keyingi</button>
+              </form>
+
+              <div id="fcResultBox" class="result-box hidden"></div>
+            </div>
+          </div>
+
+          <aside class="card settings-card">
+            <h2 class="card-title" data-i18n="settings">Sozlamalar</h2>
+
+            <div class="field">
+              <label><span data-i18n="fcDigits">Ustunlar soni</span>: <strong id="fcDigitsVal">3</strong></label>
+              <input id="fcDigits" type="range" min="1" max="7" step="1" value="3" />
+            </div>
+
+            <div class="field">
+              <label><span data-i18n="fcShowTime">Ko‘rsatish vaqti</span>: <strong id="fcShowTimeVal">1.5s</strong></label>
+              <input id="fcShowTime" type="range" min="0" max="5.0" step="0.1" value="1.5" />
+              <small class="field-help" id="fcManualNote"></small>
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-item"><input type="checkbox" id="fcAutoNext" checked /> <span data-i18n="fcAutoNext">To‘g‘ri bo‘lsa avtomatik keyingi</span></label>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: INTERACTIVE ABACUS ==================== -->
+      <section id="tab-abacus" class="tab-panel">
+        <div class="card stage-card abacus-full">
+          <div class="abacus-toolbar">
+            <div class="segmented" id="abModeSeg">
+              <button type="button" data-mode="free" class="active" data-i18n="abModeFree">Erkin mashq</button>
+              <button type="button" data-mode="challenge" data-i18n="abModeChallenge">Sonni tering</button>
+            </div>
+
+            <div class="toolbar-inline">
+              <label><span data-i18n="abRods">Ustunlar</span>:
+                <select id="abRods" class="inline-select">
+                  <option value="3">3</option>
+                  <option value="5" selected>5</option>
+                  <option value="7">7</option>
+                  <option value="9">9</option>
+                </select>
+              </label>
+              <label class="toggle-item inline-toggle">
+                <input type="checkbox" id="abShowDigits" checked /> <span data-i18n="abShowDigits">Ustun tagida raqamlar</span>
+              </label>
+              <button id="abBtnClear" class="btn btn-secondary" type="button" data-i18n="abClearBeads">Nolga tushirish</button>
+            </div>
+          </div>
+
+          <div class="abacus-readout-row">
+            <div class="readout-box">
+              <span class="readout-label" data-i18n="abCurrentValue">Abakusdagi son</span>
+              <span class="readout-val" id="abCurrentVal">0</span>
+            </div>
+            <div class="readout-box target hidden" id="abTargetBox">
+              <span class="readout-label" data-i18n="abTargetValue">Ushbu sonni tering</span>
+              <div class="target-inline">
+                <span class="readout-val" id="abTargetVal">0</span>
+                <button id="abBtnNewTarget" class="btn btn-primary" type="button" data-i18n="abNewTarget">Yangi son</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="abInteractiveBoard" class="soroban-container soroban-large"></div>
+          <div id="abChallengeResult" class="result-box hidden"></div>
+          <p class="abacus-hint" data-i18n="abHint">Toshlarni bosish orqali suring. Yuqori tosh = 5, pastki toshlar = 1.</p>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 5: GROUP / CLASSROOM SPLIT-SCREEN ==================== -->
+      <section id="tab-group" class="tab-panel">
+        <div class="card group-controls">
+          <div class="group-controls-row">
+            <div class="field inline-field">
+              <label data-i18n="grPlayers">O‘quvchilar soni</label>
+              <select id="grPlayers">
+                <option value="2" selected>2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </div>
+            <div class="field inline-field">
+              <label data-i18n="topic">Mavzu (Formula)</label>
+              <select id="grMode">
+                <option value="direct" data-i18n="modeDirect">Oddiy (formulasiz)</option>
+                <option value="small" data-i18n="modeSmall">Kichik do‘stlar (5)</option>
+                <option value="big" selected data-i18n="modeBig">Katta do‘stlar (10)</option>
+                <option value="family" data-i18n="modeFamily">Aralash / Oila</option>
+                <option value="free" data-i18n="modeFree">Barcha formulalar</option>
+              </select>
+            </div>
+            <div class="field inline-field">
+              <label data-i18n="digits">Xonalar soni</label>
+              <select id="grDigits">
+                <option value="1" selected>1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
+            </div>
+            <div class="field inline-field">
+              <label><span data-i18n="rowsCount">Qatorlar</span>: <strong id="grCountVal">6</strong></label>
+              <input id="grCount" type="range" min="3" max="20" value="6" />
+            </div>
+            <div class="field inline-field">
+              <label><span data-i18n="speed">Tezlik</span>: <strong id="grSpeedVal">1.0s</strong></label>
+              <input id="grSpeed" type="range" min="0.2" max="4.0" step="0.1" value="1.0" />
+            </div>
+          </div>
+          <div class="group-actions-row">
+            <label class="toggle-item"><input type="checkbox" id="grSameExample" checked /> <span data-i18n="grSameExample">Hammaga bir xil misol</span></label>
+            <div class="btn-row">
+              <button id="grBtnStart" class="btn btn-primary btn-lg" type="button" data-i18n="grStartAll">Hamma uchun boshlash</button>
+              <button id="grBtnReveal" class="btn btn-secondary btn-lg hidden" type="button" data-i18n="grRevealAll">Javoblarni ochish</button>
+              <button id="grBtnReset" class="ghost-btn" type="button" data-i18n="grResetScores">Ballarni nollash</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="grGrid" class="group-grid players-2"></div>
+      </section>
+
+      <!-- ==================== TAB 6: STATISTICS ==================== -->
+      <section id="tab-stats" class="tab-panel">
+        <div class="stats-summary-grid">
+          <div class="card stat-card">
+            <span class="stat-label" data-i18n="stTotalSessions">Jami mashqlar</span>
+            <strong class="stat-value" id="stTotal">0</strong>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-label" data-i18n="stTotalCorrect">To‘g‘ri javoblar</span>
+            <strong class="stat-value text-success" id="stCorrect">0</strong>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-label" data-i18n="stTotalWrong">Xato javoblar</span>
+            <strong class="stat-value text-danger" id="stWrong">0</strong>
+          </div>
+          <div class="card stat-card">
+            <span class="stat-label" data-i18n="stOverallAcc">Umumiy aniqlik</span>
+            <strong class="stat-value text-primary" id="stAcc">0%</strong>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="stats-header">
+            <h2 class="card-title" data-i18n="stRecentAccuracy">Oxirgi rejimlar bo‘yicha aniqlik</h2>
+          </div>
+          <div id="stBars" class="bars-list"></div>
+        </div>
+
+        <div class="card">
+          <div class="stats-header">
+            <div class="btn-row">
+              <select id="stFilter" class="inline-select">
+                <option value="all" data-i18n="stFilterAll">Barchasi</option>
+                <option value="addsub" data-i18n="tabAddSub">Qo‘shish / Ayirish</option>
+                <option value="mul" data-i18n="mdMul">Ko‘paytirish (×)</option>
+                <option value="div" data-i18n="mdDiv">Bo‘lish (÷)</option>
+                <option value="flashcard" data-i18n="tabFlashcards">Abakus kartalar</option>
+                <option value="abacus" data-i18n="tabAbacus">Interaktiv Abakus</option>
+              </select>
+            </div>
+            <div class="btn-row">
+              <button id="stBtnExport" class="btn btn-secondary" type="button" data-i18n="stExportCsv">CSV yuklab olish</button>
+              <button id="stBtnClear" class="btn btn-danger" type="button" data-i18n="stClearHistory">Tarixni tozalash</button>
+            </div>
+          </div>
+          <div id="stTableWrap" class="table-wrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal for viewing any Add/Sub step on Soroban -->
+  <div id="sorobanModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-dialog card">
+      <div class="modal-head">
+        <h3 id="modalTitle">Abakus</h3>
+        <button id="modalClose" class="ghost-btn sm" type="button">✕</button>
+      </div>
+      <div id="modalSoroban" class="soroban-container"></div>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/soroban.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
