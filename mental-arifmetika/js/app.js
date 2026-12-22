@@ -113,7 +113,7 @@
     updateFcLabels();
     updateSpeechUi();
     if (grState.players.length > 0 && !grState.running) {
-      buildGroupCards(false);
+      buildGroupCards(true);
     }
     if (activeTab === 'stats') {
       renderStats();
@@ -1127,6 +1127,11 @@
           <span class="pill pill-success">${escapeHtml(t('grScore'))}: <strong class="js-score">${score}</strong></span>
         </div>
         <div class="player-stage js-stage">${escapeHtml(t('ready'))}</div>
+        <form class="player-answer-form hidden js-ans-form" autocomplete="off">
+          <input class="answer-input player-answer-input js-ans-input" type="text" inputmode="decimal" placeholder="${escapeHtml(t('enterAnswer'))}" />
+          <button type="submit" class="btn btn-primary js-ans-btn">${escapeHtml(t('check'))}</button>
+        </form>
+        <div class="player-result hidden js-result"></div>
         <div class="player-foot hidden js-foot">
           <button type="button" class="btn btn-success js-ok">${escapeHtml(t('grCorrectBtn'))}</button>
           <button type="button" class="btn btn-danger js-no">${escapeHtml(t('grWrongBtn'))}</button>
@@ -1137,20 +1142,34 @@
         name,
         score,
         problem: null,
+        answered: false,
         stageEl: card.querySelector('.js-stage'),
         scoreEl: card.querySelector('.js-score'),
+        ansFormEl: card.querySelector('.js-ans-form'),
+        ansInputEl: card.querySelector('.js-ans-input'),
+        resultEl: card.querySelector('.js-result'),
         footEl: card.querySelector('.js-foot'),
       };
 
       card.querySelector('.player-name').addEventListener('input', (e) => { pObj.name = e.target.value; });
+      pObj.ansFormEl.addEventListener('submit', (e) => {
+        e.preventDefault();
+        submitGroupPlayerAnswer(pObj);
+      });
       card.querySelector('.js-ok').addEventListener('click', () => {
+        if (pObj.answered) return;
+        pObj.answered = true;
         pObj.score++;
         pObj.scoreEl.textContent = String(pObj.score);
         pObj.footEl.classList.add('hidden');
+        pObj.ansFormEl.classList.add('hidden');
         if (prefs.sound) Audio.success();
       });
       card.querySelector('.js-no').addEventListener('click', () => {
+        if (pObj.answered) return;
+        pObj.answered = true;
         pObj.footEl.classList.add('hidden');
+        pObj.ansFormEl.classList.add('hidden');
         if (prefs.sound) Audio.wrong();
       });
 
@@ -1201,6 +1220,42 @@
     buildGroupCards(false);
   }
 
+  function submitGroupPlayerAnswer(pl) {
+    if (!pl.problem || pl.answered) return;
+    const raw = pl.ansInputEl.value.trim();
+    const userVal = Engine.parseScaledAnswer(raw, pl.problem.decimals || 0);
+    if (userVal === null) {
+      pl.ansInputEl.focus();
+      return;
+    }
+
+    pl.answered = true;
+    const isCorrect = userVal === pl.problem.answerScaled;
+    if (isCorrect) {
+      pl.score++;
+      pl.scoreEl.textContent = String(pl.score);
+      if (prefs.sound) Audio.success();
+    } else {
+      if (prefs.sound) Audio.wrong();
+    }
+
+    pl.ansFormEl.classList.add('hidden');
+    pl.footEl.classList.add('hidden');
+    pl.stageEl.className = 'player-stage js-stage ' + (isCorrect ? 'is-pos' : 'is-neg');
+    pl.stageEl.textContent = pl.problem.answerText;
+
+    pl.resultEl.classList.remove('hidden', 'correct', 'wrong');
+    pl.resultEl.classList.add(isCorrect ? 'correct' : 'wrong');
+    pl.resultEl.innerHTML = isCorrect
+      ? `✅ ${escapeHtml(t('correct'))} (${escapeHtml(raw)})`
+      : `❌ ${escapeHtml(t('wrong'))} — ${escapeHtml(t('yourAnswer'))}: <strong>${escapeHtml(raw)}</strong> · ${escapeHtml(t('correctAnswer'))}: <strong>${escapeHtml(pl.problem.answerText)}</strong>`;
+
+    // Hide reveal button if everyone has answered
+    if (grState.players.every((p) => p.answered)) {
+      $('grBtnReveal').classList.add('hidden');
+    }
+  }
+
   function startGroupRound() {
     stopGroupTimers();
     const p = prefs.group;
@@ -1210,8 +1265,12 @@
 
     grState.players.forEach((pl) => {
       pl.problem = sharedProb || Engine.generateAddSub({ digits: p.digits, decimals: 0, count: p.count, mode: p.mode, allowNegatives: false });
+      pl.answered = false;
       pl.stageEl.className = 'player-stage js-stage';
       pl.stageEl.textContent = '...';
+      pl.ansInputEl.value = '';
+      pl.ansFormEl.classList.add('hidden');
+      pl.resultEl.classList.add('hidden');
       pl.footEl.classList.add('hidden');
     });
 
@@ -1230,8 +1289,13 @@
       grState.players.forEach((pl) => {
         pl.stageEl.className = 'player-stage js-stage';
         pl.stageEl.textContent = '?';
+        pl.ansInputEl.value = '';
+        pl.ansFormEl.classList.remove('hidden');
       });
       $('grBtnReveal').classList.remove('hidden');
+      if (grState.players[0]) {
+        setTimeout(() => grState.players[0].ansInputEl.focus(), 30);
+      }
       return;
     }
 
@@ -1259,9 +1323,12 @@
     grState.revealed = true;
     $('grBtnReveal').classList.add('hidden');
     grState.players.forEach((pl) => {
-      pl.stageEl.className = 'player-stage js-stage is-answer';
-      pl.stageEl.textContent = pl.problem ? pl.problem.answerText : '-';
-      pl.footEl.classList.remove('hidden');
+      if (!pl.answered) {
+        pl.stageEl.className = 'player-stage js-stage is-answer';
+        pl.stageEl.textContent = pl.problem ? pl.problem.answerText : '-';
+        pl.ansFormEl.classList.add('hidden');
+        pl.footEl.classList.remove('hidden');
+      }
     });
   }
 
